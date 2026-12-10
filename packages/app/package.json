@@ -12,15 +12,15 @@
     "test:coverage": "vitest --clearCache && vitest run --coverage"
   },
   "dependencies": {
-    "@radix-ui/react-label": "^2.1.17",
-    "@radix-ui/react-slider": "^1.6.1",
-    "@tanstack/react-router": "^1.170.46",
+    "@radix-ui/react-label": "^2.1.19",
+    "@radix-ui/react-slider": "^1.6.3",
+    "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.63.0",
+    "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.0",
-    "zustand": "^5.0.16"
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.1.0"
   }
 }

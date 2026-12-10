@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+coverage/
 packages/app/dist
 packages/app/dist-ssr
 test-results

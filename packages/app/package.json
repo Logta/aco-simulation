@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --clearCache && vitest run --coverage"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.17",

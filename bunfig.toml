@@ -2,4 +2,4 @@
 # 3日以上前に公開されたバージョンのみインストール
 minimumReleaseAge = 259200 # 秒
 # 年齢ゲートから除外する信頼済みパッケージ
-minimumReleaseAgeExcludes = ["@types/node", "typescript"]
+minimumReleaseAgeExcludes = ["@types/node", "typescript", "@logta/vitest-coverage-c2mcc"]

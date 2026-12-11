@@ -21,9 +21,11 @@
 ### Task 1: `geometry.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/geometry.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/geometry.ts`の`torusWrap(position, worldWidth, worldHeight): Position`、`torusDistance(a, b, worldWidth, worldHeight): number`、`normalizeAngle(angle): number`(いずれも既存・変更なし)
 - Produces: `geometry.test.ts`(他タスクからは参照されない、独立したテストファイル)
 
@@ -111,9 +113,11 @@ git commit -m "test: geometry.tsの特性テストを追加"
 ### Task 2: `collision.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/collision.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/collision.ts`の`avoidCollisions(position, direction, otherAnts, currentAntId, worldWidth, worldHeight, params?): { direction: number; position: Position }`(既存・変更なし)
 - Produces: `collision.test.ts`(独立)
 
@@ -233,9 +237,11 @@ git commit -m "test: collision.tsの特性テストを追加"
 ### Task 3: `pheromone.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/pheromone.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/pheromone.ts`の`createPheromoneKey(position): string`、`depositPheromone(pheromones, position, type, amount): Map<string, Pheromone>`、`decayPheromones(pheromones, decayRate): Map<string, Pheromone>`、`getPheromoneStrength(pheromones, position, type): number`(既存・変更なし)
 - Produces: `pheromone.test.ts`(独立)
 
@@ -244,7 +250,12 @@ git commit -m "test: collision.tsの特性テストを追加"
 ```typescript
 // src/lib/aco/pheromone.test.ts
 import { describe, it, expect } from "vitest";
-import { createPheromoneKey, depositPheromone, decayPheromones, getPheromoneStrength } from "./pheromone";
+import {
+  createPheromoneKey,
+  depositPheromone,
+  decayPheromones,
+  getPheromoneStrength,
+} from "./pheromone";
 import type { Pheromone } from "./types";
 
 describe("createPheromoneKey", () => {
@@ -414,9 +425,11 @@ git commit -m "test: pheromone.tsの特性テストを追加"
 ### Task 4: `movement.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/movement.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/movement.ts`の`moveAnt(position, direction, worldWidth, worldHeight, params?): MovementResult`、`moveTowardsTarget(position, target, worldWidth, worldHeight, speed?): Position`、`moveWithBias(position, direction, target, worldWidth, worldHeight, params?): MovementResult`(既存・変更なし)
 - Produces: `movement.test.ts`(独立)
 
@@ -538,9 +551,11 @@ git commit -m "test: movement.tsの特性テストを追加"
 ### Task 5: `pathfinding.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/pathfinding.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/pathfinding.ts`の`followPheromone(position, pheromones, targetType, direction, worldWidth, worldHeight, params?): number`、`findNearestTarget(position, targets, worldWidth, worldHeight, maxDistance?): T | null`、`getTargetsInRadius(position, targets, radius, worldWidth, worldHeight): T[]`(既存・変更なし)
 - Produces: `pathfinding.test.ts`(独立)
 
@@ -653,9 +668,11 @@ git commit -m "test: pathfinding.tsの特性テストを追加"
 ### Task 6: `simulation-engine.ts`のテスト
 
 **Files:**
+
 - Create: `src/lib/aco/simulation-engine.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/aco/simulation-engine.ts`の`executeSimulationStep(config: SimulationConfig, state: SimulationState): SimulationUpdate`、`executePheromoneDacay(pheromones, decayRate): Map<string, Pheromone>`(既存・変更なし)
 - Produces: `simulation-engine.test.ts`。Task 7で`useSimulation.ts`をこのテストで確認済みの`executeSimulationStep`/`executePheromoneDacay`に配線するため、Task 7より先に完了させておく
 
@@ -853,10 +870,12 @@ git commit -m "test: simulation-engine.tsの特性テストを追加"
 ### Task 7: `useSimulation.ts`を`simulation-engine.ts`に一本化する
 
 **Files:**
+
 - Modify: `src/hooks/useSimulation.ts`(全体書き換え)
 - Modify: `src/hooks/useSimulation.test.ts`(全体書き換え)
 
 **Interfaces:**
+
 - Consumes: Task 6でテスト済みの`executeSimulationStep(config, state)`/`executePheromoneDacay(pheromones, decayRate)`(`src/lib/aco/simulation-engine.ts`)
 - Produces: `useSimulation(): void`(公開シグネチャは変更なし。`src/components/ACOSimulation/index.tsx`の`useSimulation()`呼び出しはそのまま動作する)
 

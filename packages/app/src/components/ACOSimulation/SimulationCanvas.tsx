@@ -198,49 +198,66 @@ export const SimulationCanvas = ({ width, height }: SimulationCanvasProps) => {
   }, [drawStatic]);
 
   // 自身を requestAnimationFrame に渡すため、名前付き関数式にして自己参照する
-  const render = useCallback(function render() {
-    const canvas = canvasRef.current;
-    const mainCtx = canvas?.getContext("2d");
-    const offscreenCtx = offscreenCtxRef.current;
-    const pheromoneCtx = pheromoneCtxRef.current;
-    const staticCtx = staticCtxRef.current;
+  const render = useCallback(
+    function render() {
+      const canvas = canvasRef.current;
+      const mainCtx = canvas?.getContext("2d");
+      const offscreenCtx = offscreenCtxRef.current;
+      const pheromoneCtx = pheromoneCtxRef.current;
+      const staticCtx = staticCtxRef.current;
 
-    if (!canvas || !mainCtx) {
+      if (!canvas || !mainCtx) {
+        animationFrameRef.current = requestAnimationFrame(render);
+        return;
+      }
+
+      const view = getRenderView();
+
+      if (offscreenCtx && pheromoneCtx && staticCtx) {
+        offscreenCtx.clearRect(0, 0, width, height);
+        offscreenCtx.drawImage(staticCanvasRef.current!, 0, 0);
+
+        drawPheromones(pheromoneCtx, view);
+        offscreenCtx.globalAlpha = 0.7;
+        offscreenCtx.drawImage(pheromoneCanvasRef.current!, 0, 0);
+        offscreenCtx.globalAlpha = 1;
+
+        drawFoods(offscreenCtx, view);
+        drawAnts(offscreenCtx, view);
+
+        mainCtx.clearRect(0, 0, width, height);
+        mainCtx.drawImage(offscreenCanvasRef.current!, 0, 0);
+      } else {
+        mainCtx.clearRect(0, 0, width, height);
+        mainCtx.fillStyle = "#2a2a2a";
+        mainCtx.fillRect(0, 0, width, height);
+
+        drawPheromoneGrid(
+          mainCtx,
+          view.pheromoneToFood,
+          view.gridWidth,
+          view.cellSize,
+          "#00ff00",
+          0.7,
+        );
+        drawPheromoneGrid(
+          mainCtx,
+          view.pheromoneToNest,
+          view.gridWidth,
+          view.cellSize,
+          "#0096ff",
+          0.7,
+        );
+
+        drawNest(mainCtx);
+        drawFoods(mainCtx, view);
+        drawAnts(mainCtx, view);
+      }
+
       animationFrameRef.current = requestAnimationFrame(render);
-      return;
-    }
-
-    const view = getRenderView();
-
-    if (offscreenCtx && pheromoneCtx && staticCtx) {
-      offscreenCtx.clearRect(0, 0, width, height);
-      offscreenCtx.drawImage(staticCanvasRef.current!, 0, 0);
-
-      drawPheromones(pheromoneCtx, view);
-      offscreenCtx.globalAlpha = 0.7;
-      offscreenCtx.drawImage(pheromoneCanvasRef.current!, 0, 0);
-      offscreenCtx.globalAlpha = 1;
-
-      drawFoods(offscreenCtx, view);
-      drawAnts(offscreenCtx, view);
-
-      mainCtx.clearRect(0, 0, width, height);
-      mainCtx.drawImage(offscreenCanvasRef.current!, 0, 0);
-    } else {
-      mainCtx.clearRect(0, 0, width, height);
-      mainCtx.fillStyle = "#2a2a2a";
-      mainCtx.fillRect(0, 0, width, height);
-
-      drawPheromoneGrid(mainCtx, view.pheromoneToFood, view.gridWidth, view.cellSize, "#00ff00", 0.7);
-      drawPheromoneGrid(mainCtx, view.pheromoneToNest, view.gridWidth, view.cellSize, "#0096ff", 0.7);
-
-      drawNest(mainCtx);
-      drawFoods(mainCtx, view);
-      drawAnts(mainCtx, view);
-    }
-
-    animationFrameRef.current = requestAnimationFrame(render);
-  }, [width, height, drawPheromones, drawPheromoneGrid, drawNest, drawFoods, drawAnts]);
+    },
+    [width, height, drawPheromones, drawPheromoneGrid, drawNest, drawFoods, drawAnts],
+  );
 
   useEffect(() => {
     animationFrameRef.current = requestAnimationFrame(render);

@@ -78,9 +78,7 @@ const missing = expectedExports.filter((n) => !(n in wasm));
 check(
   "wasm がロードでき、必要なエクスポートが揃っている",
   missing.length === 0,
-  missing.length === 0
-    ? Object.keys(wasm).sort().join(", ")
-    : `missing: ${missing.join(", ")}`,
+  missing.length === 0 ? Object.keys(wasm).sort().join(", ") : `missing: ${missing.join(", ")}`,
 );
 if (missing.length > 0) process.exit(1);
 

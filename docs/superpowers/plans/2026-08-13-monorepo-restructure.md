@@ -24,6 +24,7 @@
 ### Task 1: ワークスペースルート化とディレクトリ移動
 
 **Files:**
+
 - Create: `packages/wasm-core/`(`moonbit/aco_core/`から移動、一部プルーン)
 - Create: `packages/wasm-core/package.json`
 - Create: `packages/wasm-core/dist/aco_core.wasm`(ビルド成果物、コミット対象)
@@ -41,6 +42,7 @@
 - Delete: `moonbit/`(空になった元ディレクトリ)
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: `packages/wasm-core/dist/aco_core.wasm`(以降の全タスクがこのパスをwasmの単一の入手元とする)
 
@@ -347,6 +349,7 @@ cd packages/wasm-core && moon test && cd -
 ```
 
 期待結果:
+
 - `mise run test`(vitest): 24 passed(移動前と同じ件数)
 - `mise run test:bun`: 24 pass, 0 fail(vitestと一致)
 - `mise run build`: 成功。`packages/app/dist/assets/`に`aco_core-*.wasm`が正しく出力される
@@ -383,11 +386,13 @@ git commit -m "refactor: packages/wasm-core + packages/appへのモノレポ再�
 ### Task 2: パッケージ更新(minimumReleaseAgeが許す最新化)
 
 **Files:**
+
 - Modify: `package.json`(ルート、devDependencies)
 - Modify: `packages/app/package.json`(dependencies)
 - Modify: `bun.lock`
 
 **Interfaces:**
+
 - Consumes: Task 1で確立したワークスペース構造
 - Produces: なし
 
@@ -399,14 +404,14 @@ bun outdated
 
 このセッション開始時点(2026-08-13)の確認では以下の6件が対象(実行時に増えている可能性があるため、実際の出力を優先する):
 
-| Package | 現在 | 更新先 |
-|---|---|---|
-| `@tanstack/react-router` | 1.170.24 | 1.170.27 |
-| `lucide-react` | 1.30.0 | 1.31.0 |
-| `zustand` | 5.0.14 | 5.0.15 |
-| `@testing-library/jest-dom` (dev) | 7.0.0 | 7.0.1 |
-| `oxfmt` (dev) | 0.62.0 | 0.63.0 |
-| `oxlint` (dev) | 1.77.0 | 1.78.0 |
+| Package                           | 現在     | 更新先   |
+| --------------------------------- | -------- | -------- |
+| `@tanstack/react-router`          | 1.170.24 | 1.170.27 |
+| `lucide-react`                    | 1.30.0   | 1.31.0   |
+| `zustand`                         | 5.0.14   | 5.0.15   |
+| `@testing-library/jest-dom` (dev) | 7.0.0    | 7.0.1    |
+| `oxfmt` (dev)                     | 0.62.0   | 0.63.0   |
+| `oxlint` (dev)                    | 1.77.0   | 1.78.0   |
 
 - [ ] **Step 2: ワークスペース全体を更新する**
 
@@ -437,9 +442,11 @@ git commit -m "chore: 全依存関係をminimumReleaseAgeが許す最新版に�
 ### Task 3: README更新と最終確認
 
 **Files:**
+
 - Modify: `README.md`
 
 **Interfaces:**
+
 - Consumes: Task 1・Task 2の完了
 - Produces: なし
 
@@ -457,13 +464,13 @@ git commit -m "chore: 全依存関係をminimumReleaseAgeが許す最新版に�
 \`\`\`
 aco-simulation/
 ├─ packages/
-│  ├─ wasm-core/    # MoonBitソース。シミュレーションのホットパス(アリの行動計算・
-│  │                 # フェロモン処理)を実装し、wasmにビルドする。dist/aco_core.wasm
-│  │                 # はビルド成果物としてリポジトリにコミットされており、moon
-│  │                 # ツールチェーンがなくてもアプリを動かせる。
-│  └─ app/           # Reactアプリ本体。packages/wasm-core/dist/aco_core.wasmを
-│                     # ロードしてシミュレーションを実行・描画する。
-└─ mise.toml         # ツール・タスク管理
+│ ├─ wasm-core/ # MoonBitソース。シミュレーションのホットパス(アリの行動計算・
+│ │ # フェロモン処理)を実装し、wasmにビルドする。dist/aco_core.wasm
+│ │ # はビルド成果物としてリポジトリにコミットされており、moon
+│ │ # ツールチェーンがなくてもアプリを動かせる。
+│ └─ app/ # Reactアプリ本体。packages/wasm-core/dist/aco_core.wasmを
+│ # ロードしてシミュレーションを実行・描画する。
+└─ mise.toml # ツール・タスク管理
 \`\`\`
 
 ## 開発環境のセットアップ
@@ -471,13 +478,17 @@ aco-simulation/
 このプロジェクトはツールバージョン・タスク管理に [mise](https://mise.jdx.dev/) を使用しています。
 
 \`\`\`bash
+
 # ツール(bun, node)のインストール
+
 mise install
 
 # 依存関係のインストール
+
 mise run install
 
 # 開発サーバーの起動
+
 mise run dev
 \`\`\`
 

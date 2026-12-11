@@ -23,10 +23,12 @@
 ### Task 1: `moon build --target wasm --release`のビルドタスク追加 + 成果物のコミット
 
 **Files:**
+
 - Modify: `mise.toml`
 - Create: `src/wasm/aco_core.wasm`(ビルド成果物、コミットする)
 
 **Interfaces:**
+
 - Consumes: `moonbit/aco_core/`(Plan Aで実装済み)
 - Produces: `src/wasm/aco_core.wasm`。以降の全タスクがこのファイルを直接参照する
 
@@ -78,10 +80,12 @@ git commit -m "build: MoonBitコアのwasmビルドタスクを追加し成果�
 ### Task 2: `adapter.ts` — ロードと読み取り系(initRuntime / getRenderView)
 
 **Files:**
+
 - Create: `src/lib/aco-wasm/adapter.ts`
 - Create: `src/lib/aco-wasm/adapter.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/wasm/aco_core.wasm`、`Position`型(`@/lib/aco/types`)
 - Produces: `loadAdapter(wasmUrl: URL): Promise<void>`、`loadAdapterFromBytes(bytes: ArrayBuffer): Promise<void>`(テスト用)、`initializeSimulation(config): void`、`getRenderView(): RenderView`型。Task 3以降がこれらの型・関数を使う
 
@@ -97,12 +101,19 @@ import { loadAdapterFromBytes, initializeSimulation, getRenderView } from "./ada
 const wasmBytes = readFileSync(resolve(import.meta.dirname, "../../wasm/aco_core.wasm"));
 
 beforeEach(async () => {
-  await loadAdapterFromBytes(wasmBytes.buffer.slice(wasmBytes.byteOffset, wasmBytes.byteOffset + wasmBytes.byteLength));
+  await loadAdapterFromBytes(
+    wasmBytes.buffer.slice(wasmBytes.byteOffset, wasmBytes.byteOffset + wasmBytes.byteLength),
+  );
 });
 
 describe("initializeSimulation", () => {
   it("creates the requested number of ants at the nest position", () => {
-    initializeSimulation({ antCount: 5, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 5,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     const view = getRenderView();
     expect(view.antCount).toBe(5);
@@ -114,7 +125,12 @@ describe("initializeSimulation", () => {
   });
 
   it("initializes an empty pheromone grid sized for the world", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     const view = getRenderView();
     expect(view.gridWidth).toBe(80);
@@ -125,7 +141,12 @@ describe("initializeSimulation", () => {
   });
 
   it("starts with zero food", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     expect(getRenderView().foodCount).toBe(0);
   });
@@ -133,7 +154,12 @@ describe("initializeSimulation", () => {
 
 describe("getRenderView", () => {
   it("returns fresh views each call (not the same array instance)", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     const first = getRenderView();
     const second = getRenderView();
@@ -404,10 +430,12 @@ git commit -m "feat(adapter): WASMロードとinitializeSimulation/getRenderView
 ### Task 3: `adapter.ts` — 構造変化系(reinitializeAnts / addFood / addRandomFoods / resetAll)
 
 **Files:**
+
 - Modify: `src/lib/aco-wasm/adapter.ts`
 - Modify: `src/lib/aco-wasm/adapter.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2の`AdapterState`、`f64`/`i32`/`u8`ヘルパー
 - Produces: `reinitializeAnts(antCount: number): void`、`addFood(position: Position, amount?: number): void`、`addRandomFoods(count: number): void`、`resetAll(config: SimulationInitConfig): void`。Task 5(store)がこれらを呼ぶ
 
@@ -419,7 +447,12 @@ import { reinitializeAnts, addFood, addRandomFoods, resetAll } from "./adapter";
 
 describe("reinitializeAnts", () => {
   it("replaces ants and clears pheromones, but preserves existing food", () => {
-    initializeSimulation({ antCount: 3, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 3,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
     addFood({ x: 100, y: 100 });
 
     reinitializeAnts(7);
@@ -433,7 +466,12 @@ describe("reinitializeAnts", () => {
 
 describe("addFood", () => {
   it("appends a food entry preserving previously added ones", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     addFood({ x: 10, y: 20 });
     addFood({ x: 30, y: 40 });
@@ -448,7 +486,12 @@ describe("addFood", () => {
 
 describe("addRandomFoods", () => {
   it("adds the requested number of foods within world bounds", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     addRandomFoods(5);
 
@@ -465,7 +508,12 @@ describe("addRandomFoods", () => {
 
 describe("resetAll", () => {
   it("clears food and reinitializes ants/pheromones", () => {
-    initializeSimulation({ antCount: 3, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 3,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
     addFood({ x: 10, y: 20 });
 
     resetAll({ antCount: 9, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
@@ -591,10 +639,12 @@ git commit -m "feat(adapter): reinitializeAnts/addFood/addRandomFoods/resetAll�
 ### Task 4: `adapter.ts` — step / decay + 食料コンパクション
 
 **Files:**
+
 - Modify: `src/lib/aco-wasm/adapter.ts`
 - Modify: `src/lib/aco-wasm/adapter.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2/3の`AdapterState`
 - Produces: `stepSimulation(config: { pheromoneDepositAmount: number; pheromoneTrackingStrength: number }): void`、`decaySimulation(decayRate: number): void`。Task 6(`useSimulation.ts`)がこれらを呼ぶ
 
@@ -606,7 +656,12 @@ import { stepSimulation, decaySimulation } from "./adapter";
 
 describe("stepSimulation", () => {
   it("moves ants without throwing", () => {
-    initializeSimulation({ antCount: 3, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 3,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
 
     expect(() =>
       stepSimulation({ pheromoneDepositAmount: 2, pheromoneTrackingStrength: 0.7 }),
@@ -618,7 +673,12 @@ describe("stepSimulation", () => {
   });
 
   it("compacts depleted food out of the array after step", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
     // アリのすぐ隣(巣から離れた場所)に量1の食料を置き、確実に1ステップで
     // 収集・枯渇させる。アリは巣位置(400,300)からスタートするため、
     // 食料検出範囲(20)内に置く。
@@ -637,7 +697,12 @@ describe("stepSimulation", () => {
 
 describe("decaySimulation", () => {
   it("reduces existing pheromone intensity", () => {
-    initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+    initializeSimulation({
+      antCount: 1,
+      nest: { x: 400, y: 300 },
+      worldWidth: 800,
+      worldHeight: 600,
+    });
     // フェロモングリッドに直接値を書き込む(テスト専用の内部アクセス)。
     const view = getRenderView();
     view.pheromoneToFood[42] = 50;
@@ -739,10 +804,12 @@ git commit -m "feat(adapter): stepSimulation/decaySimulationと食料コンパ�
 ### Task 5: `simulation.store.ts` の再構成(アリ・食料・フェロモンをadapterに委譲)
 
 **Files:**
+
 - Modify: `src/stores/simulation.store.ts`
 - Modify: `src/stores/simulation.store.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 2-4の`adapter.ts`(`initializeSimulation`/`reinitializeAnts`/`addFood`/`addRandomFoods`/`resetAll`)
 - Produces: 変更後の`useSimulationStore`(`ants`/`foods`/`pheromones`/`updateAnt`/`updatePheromone`/`updateFood`/`removeFood`フィールドを削除)。Task 6/7/8がこの新しいストア形状を前提にする
 
@@ -1035,10 +1102,12 @@ git commit -m "refactor(store): ants/foods/pheromonesを削除しadapterに委�
 ### Task 6: `useSimulation.ts` をadapter経由に置き換える
 
 **Files:**
+
 - Modify: `src/hooks/useSimulation.ts`
 - Modify: `src/hooks/useSimulation.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 4の`stepSimulation`/`decaySimulation`
 - Produces: `useSimulation(): void`(公開シグネチャ不変)
 
@@ -1132,7 +1201,12 @@ beforeAll(async () => {
   await loadAdapterFromBytes(
     wasmBytes.buffer.slice(wasmBytes.byteOffset, wasmBytes.byteOffset + wasmBytes.byteLength),
   );
-  initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+  initializeSimulation({
+    antCount: 1,
+    nest: { x: 400, y: 300 },
+    worldWidth: 800,
+    worldHeight: 600,
+  });
 });
 
 describe("useSimulation", () => {
@@ -1163,9 +1237,11 @@ git commit -m "refactor(useSimulation): adapter.stepSimulation/decaySimulation�
 ### Task 7: `SimulationCanvas.tsx` をadapterのRenderView経由に置き換える
 
 **Files:**
+
 - Modify: `src/components/ACOSimulation/SimulationCanvas.tsx`
 
 **Interfaces:**
+
 - Consumes: Task 2の`getRenderView()`、Task 5後のストア(`nest`のみ読む)
 - Produces: 変更後の`SimulationCanvas`コンポーネント(公開propsは不変)
 
@@ -1468,9 +1544,11 @@ git commit -m "refactor(canvas): adapter.getRenderView()経由の描画に置き
 ### Task 8: `ACOSimulation/index.tsx` — 非同期WASM初期化とローディング/エラー表示
 
 **Files:**
+
 - Modify: `src/components/ACOSimulation/index.tsx`
 
 **Interfaces:**
+
 - Consumes: Task 2の`loadAdapter`
 - Produces: WASM初期化中はローディング表示、失敗時はエラー表示、成功後にシミュレーションを開始する`ACOSimulation`コンポーネント
 
@@ -1568,6 +1646,7 @@ git commit -m "feat(ACOSimulation): WASM非同期初期化のローディング/
 ### Task 9: 最終確認(ブラウザ動作確認・spec更新・全体検証)
 
 **Files:**
+
 - Modify: `docs/superpowers/specs/2026-08-12-aco-core-wasm-migration-design.md`
 
 **Interfaces:** なし(検証・ドキュメント更新のみ)
@@ -1590,6 +1669,7 @@ mise run dev
 ```
 
 起動したURL(例: `http://localhost:5173/`)をユーザーに開いてもらい、以下を目視確認してもらう:
+
 - 「シミュレーションエンジンを読み込み中...」が一瞬表示された後、アリと巣とランダムな食料が描画されること
 - 「開始」ボタンでアリが動き出すこと
 - キャンバスをクリックすると新しい食料が追加されること

@@ -30,6 +30,7 @@
 ### Task 1: Playwrightスキャフォールディングとスモークテスト
 
 **Files:**
+
 - Create: `e2e/smoke.spec.ts`
 - Create: `playwright.config.ts`
 - Modify: `package.json`(`@playwright/test`をdevDependenciesに追加)
@@ -38,6 +39,7 @@
 - Modify: `.oxlintrc.json` / `.oxfmtrc.json`(Playwrightの出力ディレクトリを`ignorePatterns`に追加)
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: `mise run test:e2e`タスク。以降のタスクはこのタスクを使い続ける。
 
@@ -89,7 +91,9 @@ test("読み込みが完了し、キャンバスが表示される", async ({ pa
   });
 
   // エラーメッセージが表示されていないことを確認する。
-  await expect(page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false })).not.toBeVisible();
+  await expect(
+    page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false }),
+  ).not.toBeVisible();
 
   // キャンバスが描画されている。
   await expect(page.locator("canvas")).toBeVisible();
@@ -162,9 +166,11 @@ git commit -m "test: Playwrightを導入しスモークテストを追加"
 ### Task 2: 手動確認チェックリストをE2Eテストとして自動化する
 
 **Files:**
+
 - Create: `e2e/simulation.spec.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1の`playwright.config.ts`
 - Produces: なし
 
@@ -183,7 +189,9 @@ test.describe("ACOシミュレーション", () => {
     });
   });
 
-  test("キャンバスをクリックすると食料が追加され、見た目が変化する(一時停止中)", async ({ page }) => {
+  test("キャンバスをクリックすると食料が追加され、見た目が変化する(一時停止中)", async ({
+    page,
+  }) => {
     const canvas = page.locator("canvas");
     const before = await canvas.screenshot();
 
@@ -199,7 +207,9 @@ test.describe("ACOシミュレーション", () => {
     expect(before.equals(after)).toBe(false);
   });
 
-  test("「開始」を押すとシミュレーションが進行し、キャンバスが時間経過で変化する", async ({ page }) => {
+  test("「開始」を押すとシミュレーションが進行し、キャンバスが時間経過で変化する", async ({
+    page,
+  }) => {
     const canvas = page.locator("canvas");
     const before = await canvas.screenshot();
 
@@ -222,7 +232,9 @@ test.describe("ACOシミュレーション", () => {
 
     // リセット後もキャンバスは表示され続け、エラーメッセージは出ない。
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false })).not.toBeVisible();
+    await expect(
+      page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false }),
+    ).not.toBeVisible();
   });
 
   test("アリ数スライダーをキーボードで操作すると値が変化する", async ({ page }) => {
@@ -273,6 +285,7 @@ git commit -m "test: 手動確認チェックリストをE2Eテストとして�
 ### Task 3: bun testを廃止しvitestに一本化する
 
 **Files:**
+
 - Delete: `packages/app/bunfig.toml`
 - Delete: `packages/app/bun-test-setup.ts`
 - Modify: `packages/app/package.json`(`test:bun`スクリプトを削除)
@@ -281,6 +294,7 @@ git commit -m "test: 手動確認チェックリストをE2Eテストとして�
 - Modify: `packages/app/src/hooks/useSimulation.test.ts`(不要になったRAFポリフィルを削除)
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: なし
 
@@ -319,7 +333,7 @@ git rm packages/app/bun-test-setup.ts
  description = "vitest でテストを実行"
  dir = "packages/app"
  run = "bun run test"
- 
+
 -[tasks."test:bun"]
 -description = "bun test でテストを実行"
 -dir = "packages/app"
@@ -388,9 +402,11 @@ git commit -m "refactor: bun testを廃止しvitestに一本化"
 ### Task 4: README更新と最終確認
 
 **Files:**
+
 - Modify: `README.md`
 
 **Interfaces:**
+
 - Consumes: Task 1〜3の完了
 - Produces: なし
 

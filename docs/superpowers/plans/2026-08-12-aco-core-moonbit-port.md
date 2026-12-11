@@ -25,12 +25,14 @@
 ### Task 1: プロジェクト整理 + `geometry.mbt`
 
 **Files:**
+
 - Modify: `moonbit/aco_core/moon.pkg`(import追加)
 - Delete: `moonbit/aco_core/aco_core.mbt`、`moonbit/aco_core/aco_core_test.mbt`、`moonbit/aco_core/aco_core_wbtest.mbt`(スパイクの検証用スクラッチコード)
 - Create: `moonbit/aco_core/geometry.mbt`
 - Create: `moonbit/aco_core/geometry_test.mbt`
 
 **Interfaces:**
+
 - Consumes: なし(最も依存が少ないモジュール)
 - Produces: `Position`構造体(`{x: Double, y: Double} derive(Eq, Show)`)、`torus_wrap(position, world_width, world_height) -> Position`、`torus_distance(a, b, world_width, world_height) -> Double`、`normalize_angle(angle) -> Double`。以降の全モジュールがこれらを直接呼び出す(同一パッケージ内なのでimport不要)
 
@@ -209,10 +211,12 @@ git commit -m "feat(moonbit): geometry.mbtを移植(torus_wrap/torus_distance/no
 ### Task 2: `mt19937.mbt`(メルセンヌ・ツイスタPRNG)
 
 **Files:**
+
 - Create: `moonbit/aco_core/mt19937.mbt`
 - Create: `moonbit/aco_core/mt19937_test.mbt`
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: `Rng`構造体(内部状態を持つ)、`rng_new(seed : UInt) -> Rng`、`rng_next_double(rng : Rng) -> Double`(`[0, 1)`の範囲の乱数を返し、`rng`の内部状態を書き換える)。以降`movement.mbt`が`rng_next_double`を使って`Math.random()`相当の乱数を得る
 
@@ -358,10 +362,12 @@ git commit -m "feat(moonbit): mt19937.mbtを実装(メルセンヌ・ツイス�
 ### Task 3: `pheromone.mbt`(密グリッド化)
 
 **Files:**
+
 - Create: `moonbit/aco_core/pheromone.mbt`
 - Create: `moonbit/aco_core/pheromone_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `Position`(`geometry.mbt`)
 - Produces: `grid_index(grid_x, grid_y, grid_width) -> Int`、`deposit_pheromone(grid, grid_width, grid_height, position, amount) -> Unit`(in-place)、`decay_pheromones(grid, decay_rate) -> Unit`(in-place)、`pheromone_strength(grid, grid_width, grid_height, position, detection_radius) -> Double`。以降`pathfinding.mbt`/`ant_behavior.mbt`が`toFood`/`toNest`それぞれのグリッドに対してこれらを呼び出す
 
@@ -560,10 +566,12 @@ git commit -m "feat(moonbit): pheromone.mbtを実装(密グリッド化)"
 ### Task 4: `movement.mbt`
 
 **Files:**
+
 - Create: `moonbit/aco_core/movement.mbt`
 - Create: `moonbit/aco_core/movement_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `Position`/`torus_wrap`(`geometry.mbt`)、`Rng`/`rng_next_double`(`mt19937.mbt`)
 - Produces: `MovementResult`構造体(`{position: Position, direction: Double}`)、`move_ant(rng, position, direction, world_width, world_height, speed, random_turn_range) -> MovementResult`、`move_towards_target(position, target, world_width, world_height, speed) -> Position`、`move_with_bias(rng, position, direction, target, world_width, world_height, speed, random_turn_range, bias_strength) -> MovementResult`。`ant_behavior.mbt`がこれらを呼ぶ
 
@@ -771,10 +779,12 @@ git commit -m "feat(moonbit): movement.mbtを実装"
 ### Task 5: `collision.mbt`
 
 **Files:**
+
 - Create: `moonbit/aco_core/collision.mbt`
 - Create: `moonbit/aco_core/collision_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `Position`/`torus_distance`/`normalize_angle`(`geometry.mbt`)
 - Produces: `CollisionResult`構造体(`{position: Position, direction: Double}`)、`avoid_collisions(position, direction, other_x, other_y, other_count, self_index, world_width, world_height, avoidance_radius, avoidance_strength) -> CollisionResult`。TS版は他のアリを`{position, id}`の配列で受け取り自分自身をidで除外していたが、SoA設計に合わせて「他のアリのx/y配列 + 自分のインデックス」で除外する
 
@@ -955,10 +965,12 @@ git commit -m "feat(moonbit): collision.mbtを実装"
 ### Task 6: `pathfinding.mbt`
 
 **Files:**
+
 - Create: `moonbit/aco_core/pathfinding.mbt`
 - Create: `moonbit/aco_core/pathfinding_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `Position`/`torus_distance`(`geometry.mbt`)、`pheromone_strength`相当のセンサー読み取り用に`pheromone.mbt`の密グリッドを直接参照する(`follow_pheromone`はグリッドを直接受け取る)
 - Produces: `follow_pheromone(grid, grid_width, grid_height, position, direction, world_width, world_height, sensor_distance, sensor_angle, detection_radius, minimum_strength) -> Double`、`find_nearest_food_index(ant_position, food_x, food_y, food_count, world_width, world_height, max_distance) -> Int`(見つからない場合は`-1`)。`ant_behavior.mbt`が両方を使う
 
@@ -1112,10 +1124,12 @@ git commit -m "feat(moonbit): pathfinding.mbtを実装(密グリッド対応)"
 ### Task 7: `ant_behavior.mbt`
 
 **Files:**
+
 - Create: `moonbit/aco_core/ant_behavior.mbt`
 - Create: `moonbit/aco_core/ant_behavior_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `Position`/`torus_distance`(`geometry.mbt`)、`Rng`(`mt19937.mbt`)、`deposit_pheromone`(`pheromone.mbt`)、`move_ant`/`move_towards_target`/`move_with_bias`(`movement.mbt`)、`avoid_collisions`(`collision.mbt`)、`follow_pheromone`/`find_nearest_food_index`(`pathfinding.mbt`)
 - Produces: `AntBehaviorResult`構造体(`{position: Position, direction: Double, has_food: Bool, target_food_index: Int, food_amount: Double, food_delta_index: Int, food_delta_amount: Double}`。`food_delta_index`は「量が変化した/削除された食べ物のインデックス」、`-1`なら変化なし)、`execute_ant_behavior(rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount, ant_index, ant_count, food_x, food_y, food_amount, food_count, pheromone_to_food, pheromone_to_nest, grid_width, grid_height, nest, world_width, world_height, pheromone_deposit_amount, pheromone_tracking_strength) -> AntBehaviorResult`。1匹分の行動を計算する(`step.mbt`が全アリ分ループしてこれを呼ぶ)
 
@@ -1508,10 +1522,12 @@ git commit -m "feat(moonbit): ant_behavior.mbtを実装"
 ### Task 8: `step.mbt`(FFIエントリポイント)
 
 **Files:**
+
 - Create: `moonbit/aco_core/step.mbt`
 - Create: `moonbit/aco_core/step_test.mbt`
 
 **Interfaces:**
+
 - Consumes: `execute_ant_behavior`(`ant_behavior.mbt`)、`decay_pheromones`(`pheromone.mbt`)
 - Produces: `#export_name("step")`が付いた唯一のWASMエクスポート関数`step(...)`。全アリをループして`execute_ant_behavior`を呼び、結果を各SoA配列にin-placeで書き戻す。JS側(Plan B)はこの関数を毎フレーム1回呼び出す
 
@@ -1695,8 +1711,10 @@ antX[0] = 100;
 // 実装する前段として、ここでは「exportsに期待する関数が全て揃っている」
 // ことのみを確認する。
 console.log("exports:", Object.keys(instance.exports));
-console.log("expected: step, decay, rng_create, memory all present ->",
-  ["step", "decay", "rng_create", "memory"].every((k) => k in instance.exports));
+console.log(
+  "expected: step, decay, rng_create, memory all present ->",
+  ["step", "decay", "rng_create", "memory"].every((k) => k in instance.exports),
+);
 ```
 
 Run: `node /tmp/step-smoke-test.mjs`

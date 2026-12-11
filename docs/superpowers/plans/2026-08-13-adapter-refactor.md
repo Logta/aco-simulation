@@ -28,6 +28,7 @@
 ### Task 1: adapter.tsを責務別に5ファイルへ分割する(振る舞い凍結)
 
 **Files:**
+
 - Create: `packages/app/src/lib/aco-wasm/wasm-types.ts`
 - Create: `packages/app/src/lib/aco-wasm/state.ts`
 - Create: `packages/app/src/lib/aco-wasm/loader.ts`
@@ -37,6 +38,7 @@
 - Modify: `packages/app/src/lib/aco-wasm/adapter.ts`(公開APIを再エクスポートするバレルに置き換え)
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: 内部モジュール間のインターフェース。`state.ts`が`getState()`/`setState()`/`f64()`/`u8()`/`CELL_SIZE`を公開し、`loader.ts`/`population.ts`/`render.ts`/`step.ts`がそれを利用する。これらの内部関数は`adapter.ts`からは再エクスポート**しない**(公開APIではない)。
 
@@ -483,7 +485,13 @@ export const decaySimulation = (decayRate: number): void => {
 export type { Position } from "./wasm-types";
 export { loadAdapter, loadAdapterFromBytes } from "./loader";
 export type { SimulationInitConfig } from "./population";
-export { initializeSimulation, reinitializeAnts, addFood, addRandomFoods, resetAll } from "./population";
+export {
+  initializeSimulation,
+  reinitializeAnts,
+  addFood,
+  addRandomFoods,
+  resetAll,
+} from "./population";
 export type { RenderView } from "./render";
 export { getRenderView } from "./render";
 export type { StepConfig } from "./step";
@@ -513,10 +521,12 @@ git commit -m "refactor: adapter.tsを責務別に5ファイルへ分割(振る�
 ### Task 2: instantiateStreamingのフォールバック追加 + nestオブジェクトの参照共有解消
 
 **Files:**
+
 - Modify: `packages/app/src/lib/aco-wasm/loader.ts`
 - Modify: `packages/app/src/lib/aco-wasm/population.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1で分割された`loader.ts`/`population.ts`
 - Produces: なし(公開APIのシグネチャは変わらない)
 
@@ -548,13 +558,13 @@ const instantiateStreamingFrom = async (response: Response): Promise<WasmExports
 `packages/app/src/lib/aco-wasm/population.ts`の`initializeSimulation`内、以下の行:
 
 ```typescript
-  s.nest = config.nest;
+s.nest = config.nest;
 ```
 
 を以下に置き換える(呼び出し元が保持する`config.nest`オブジェクトとアダプタ内部状態が同一参照を共有しないようにする):
 
 ```typescript
-  s.nest = { ...config.nest };
+s.nest = { ...config.nest };
 ```
 
 - [ ] **Step 3: `loader.ts`に手動でのフォールバック確認テストを追加する(既存テストへの追記)**
@@ -562,31 +572,34 @@ const instantiateStreamingFrom = async (response: Response): Promise<WasmExports
 `packages/app/src/lib/aco-wasm/adapter.test.ts`を開き、既存のテストの末尾(`describe`ブロックの最後の`it`の後)に以下のテストを追加する:
 
 ```typescript
-  it("instantiateStreamingが失敗してもinstantiateにフォールバックしてロードできる", async () => {
-    const originalInstantiateStreaming = WebAssembly.instantiateStreaming;
-    // instantiateStreamingを常に失敗させ、フォールバック経路が使われることを確認する
-    WebAssembly.instantiateStreaming = (() =>
-      Promise.reject(new Error("simulated streaming failure"))) as typeof WebAssembly.instantiateStreaming;
+it("instantiateStreamingが失敗してもinstantiateにフォールバックしてロードできる", async () => {
+  const originalInstantiateStreaming = WebAssembly.instantiateStreaming;
+  // instantiateStreamingを常に失敗させ、フォールバック経路が使われることを確認する
+  WebAssembly.instantiateStreaming = (() =>
+    Promise.reject(
+      new Error("simulated streaming failure"),
+    )) as typeof WebAssembly.instantiateStreaming;
 
-    try {
-      const blob = new Blob([wasmBytes], { type: "application/wasm" });
-      const response = new Response(blob);
-      const { loadAdapter } = await import("./loader");
-      await expect(
-        loadAdapter(new URL("http://localhost/dummy.wasm")).catch(async () => {
-          // loadAdapterは内部でfetchするため、テスト環境ではfetchが使えない可能性がある。
-          // その場合はloader.tsの内部関数を直接検証する代わりに、
-          // instantiateStreamingFromと同じロジックをここで検証する。
-          throw new Error("skip");
-        }),
-      ).rejects.toThrow();
-    } finally {
-      WebAssembly.instantiateStreaming = originalInstantiateStreaming;
-    }
-  });
+  try {
+    const blob = new Blob([wasmBytes], { type: "application/wasm" });
+    const response = new Response(blob);
+    const { loadAdapter } = await import("./loader");
+    await expect(
+      loadAdapter(new URL("http://localhost/dummy.wasm")).catch(async () => {
+        // loadAdapterは内部でfetchするため、テスト環境ではfetchが使えない可能性がある。
+        // その場合はloader.tsの内部関数を直接検証する代わりに、
+        // instantiateStreamingFromと同じロジックをここで検証する。
+        throw new Error("skip");
+      }),
+    ).rejects.toThrow();
+  } finally {
+    WebAssembly.instantiateStreaming = originalInstantiateStreaming;
+  }
+});
 ```
 
 ⚠️ **実装者への注記**: 上記のテスト案は`loadAdapter`が`fetch`に依存しておりテスト環境で動かしにくい可能性が高い。実装時は以下の方針に従うこと:
+
 - `loader.ts`から`instantiateStreamingFrom`相当のロジックを直接テストできる形にする必要はない(内部関数のまま、公開APIとしてのテストに留める)。
 - 現実的なテストとして、`loadAdapterFromBytes`は`instantiate`(非streaming)を使う経路であり、既に`adapter.test.ts`でカバーされている。`instantiateStreamingFrom`のフォールバック分岐自体は、`WebAssembly.instantiateStreaming`をモック化して`loadAdapter`が例外を投げずにロードを完了できることを確認するテストを1件追加すれば十分。`fetch`のモックが必要な場合は`globalThis.fetch`を一時的に差し替える(`vi.stubGlobal`または直接代入 + `finally`で復元)。
 - テストが安定して書けない場合は、このStepをスキップしてテスト追加なしで進めて構わない(フォールバックの実装自体はStep 1で完了しており、既存のテストスイートを壊さないことを4コマンド確認で担保する)。この場合はレポートにその判断を明記すること。
@@ -614,10 +627,12 @@ git commit -m "fix: instantiateStreamingのフォールバックとnestオブジ
 ### Task 3: SimulationCanvas.tsxのRAF早期return修正 + index.tsxのworld寸法重複解消
 
 **Files:**
+
 - Modify: `packages/app/src/components/ACOSimulation/SimulationCanvas.tsx`
 - Modify: `packages/app/src/components/ACOSimulation/index.tsx`
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: なし
 
@@ -626,16 +641,16 @@ git commit -m "fix: instantiateStreamingのフォールバックとnestオブジ
 `packages/app/src/components/ACOSimulation/SimulationCanvas.tsx`の`render`コールバック内、以下の行:
 
 ```typescript
-    if (!canvas || !mainCtx) return;
+if (!canvas || !mainCtx) return;
 ```
 
 を以下に置き換える(canvas/contextが一時的に取得できない場合でも、ループを止めずに次フレームで再試行する):
 
 ```typescript
-    if (!canvas || !mainCtx) {
-      animationFrameRef.current = requestAnimationFrame(render);
-      return;
-    }
+if (!canvas || !mainCtx) {
+  animationFrameRef.current = requestAnimationFrame(render);
+  return;
+}
 ```
 
 - [ ] **Step 2: `index.tsx`のworld寸法ハードコードを解消する**
@@ -685,9 +700,11 @@ git commit -m "fix: RAFループの早期returnとworld寸法のハードコー�
 ### Task 4: useSimulation.tsのeffect依存配列警告を適切に解消する
 
 **Files:**
+
 - Modify: `packages/app/src/hooks/useSimulation.ts`
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: なし
 
@@ -784,9 +801,11 @@ git commit -m "fix: useSimulation.tsのexhaustive-deps警告をref方式への�
 ### Task 5: 最終確認
 
 **Files:**
+
 - なし(検証のみ)
 
 **Interfaces:**
+
 - Consumes: Task 1〜4の完了
 - Produces: なし
 
@@ -808,6 +827,7 @@ mise run dev
 ```
 
 `http://localhost:5173/`(または表示されたポート)を開き、以下を目視確認する:
+
 - 読み込み→描画→開始が正常に動作する
 - キャンバスをクリックして食料を追加できる
 - フェロモンの軌跡が形成される

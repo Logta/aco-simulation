@@ -6,11 +6,18 @@ import { useSimulation } from "./useSimulation";
 import { loadAdapterFromBytes, initializeSimulation } from "../lib/aco-wasm/adapter";
 
 beforeAll(async () => {
-  const wasmBytes = readFileSync(resolve(import.meta.dirname, "../../../wasm-core/dist/aco_core.wasm"));
+  const wasmBytes = readFileSync(
+    resolve(import.meta.dirname, "../../../wasm-core/dist/aco_core.wasm"),
+  );
   await loadAdapterFromBytes(
     wasmBytes.buffer.slice(wasmBytes.byteOffset, wasmBytes.byteOffset + wasmBytes.byteLength),
   );
-  initializeSimulation({ antCount: 1, nest: { x: 400, y: 300 }, worldWidth: 800, worldHeight: 600 });
+  initializeSimulation({
+    antCount: 1,
+    nest: { x: 400, y: 300 },
+    worldWidth: 800,
+    worldHeight: 600,
+  });
 });
 
 describe("useSimulation", () => {

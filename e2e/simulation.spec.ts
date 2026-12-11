@@ -8,7 +8,9 @@ test.describe("ACOシミュレーション", () => {
     });
   });
 
-  test("キャンバスをクリックすると食料が追加され、見た目が変化する(一時停止中)", async ({ page }) => {
+  test("キャンバスをクリックすると食料が追加され、見た目が変化する(一時停止中)", async ({
+    page,
+  }) => {
     const canvas = page.locator("canvas");
     const before = await canvas.screenshot();
 
@@ -24,7 +26,9 @@ test.describe("ACOシミュレーション", () => {
     expect(before.equals(after)).toBe(false);
   });
 
-  test("「開始」を押すとシミュレーションが進行し、キャンバスが時間経過で変化する", async ({ page }) => {
+  test("「開始」を押すとシミュレーションが進行し、キャンバスが時間経過で変化する", async ({
+    page,
+  }) => {
     const canvas = page.locator("canvas");
     const before = await canvas.screenshot();
 
@@ -47,7 +51,9 @@ test.describe("ACOシミュレーション", () => {
 
     // リセット後もキャンバスは表示され続け、エラーメッセージは出ない。
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false })).not.toBeVisible();
+    await expect(
+      page.getByText("シミュレーションエンジンの読み込みに失敗しました", { exact: false }),
+    ).not.toBeVisible();
   });
 
   test("アリ数スライダーをキーボードで操作すると値が変化する", async ({ page }) => {

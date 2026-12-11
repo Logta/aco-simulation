@@ -25,24 +25,26 @@
 ### Task 1: パリティ監査(削除前の最終確認)
 
 **Files:**
+
 - 読むだけ(変更なし): `src/lib/aco/*.test.ts`(7ファイル)、`moonbit/aco_core/*_test.mbt`(8ファイル)、`moonbit/aco_core/ant_behavior.mbt`、`moonbit/aco_core/pathfinding.mbt`
 - Create: `docs/superpowers/plans/2026-08-13-aco-core-legacy-ts-removal-parity-audit.md`(監査結果を記録する短いメモ)
 
 **Interfaces:**
+
 - Consumes: なし(読み取りのみ)
 - Produces: 監査メモのファイルパス(Task 2以降はこれを前提に進めてよい)
 
 対応表(このタスクで埋めるべきマッピング。各行についてMoonBit側のテストファイルを開き、TS版のテストケースがカバーする入出力仕様が同じ意味でカバーされているかをざっと確認する。完全一致の逐一比較ではなく、「テストされている関数・境界条件の集合が対応しているか」の監査でよい):
 
-| TS版テストファイル(Phase 0) | 対応するMoonBit版テストファイル(Plan A) | 対象関数 |
-|---|---|---|
-| `src/lib/aco/geometry.test.ts` | `moonbit/aco_core/geometry_test.mbt` | `torusDistance`/`torusWrap`/`normalizeAngle` |
-| `src/lib/aco/movement.test.ts` | `moonbit/aco_core/movement_test.mbt` | `moveAnt`/`moveTowardsTarget`/`moveWithBias` |
-| `src/lib/aco/collision.test.ts` | `moonbit/aco_core/collision_test.mbt` | `avoidCollisions` |
-| `src/lib/aco/pheromone.test.ts` | `moonbit/aco_core/pheromone_test.mbt` | `depositPheromone`/`decayPheromones`/`getPheromoneStrength` |
-| `src/lib/aco/pathfinding.test.ts` | `moonbit/aco_core/pathfinding_test.mbt` | `followPheromone`/`findNearestTarget`/`getTargetsInRadius` (※`find_nearest_food_index`の乖離は上記Global Constraintsの通り既知・裁定済み) |
-| `src/lib/aco/ant-behavior.test.ts` | `moonbit/aco_core/ant_behavior_test.mbt` | アリ1匹分の行動決定 (※フェロモン加算の乖離は上記Global Constraintsの通り既知・裁定済み) |
-| `src/lib/aco/simulation-engine.test.ts` | `moonbit/aco_core/step_test.mbt` | 1フレーム分のステップ実行(`executeSimulationStep` ⇔ `step`) |
+| TS版テストファイル(Phase 0)             | 対応するMoonBit版テストファイル(Plan A)  | 対象関数                                                                                                                                  |
+| --------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/aco/geometry.test.ts`          | `moonbit/aco_core/geometry_test.mbt`     | `torusDistance`/`torusWrap`/`normalizeAngle`                                                                                              |
+| `src/lib/aco/movement.test.ts`          | `moonbit/aco_core/movement_test.mbt`     | `moveAnt`/`moveTowardsTarget`/`moveWithBias`                                                                                              |
+| `src/lib/aco/collision.test.ts`         | `moonbit/aco_core/collision_test.mbt`    | `avoidCollisions`                                                                                                                         |
+| `src/lib/aco/pheromone.test.ts`         | `moonbit/aco_core/pheromone_test.mbt`    | `depositPheromone`/`decayPheromones`/`getPheromoneStrength`                                                                               |
+| `src/lib/aco/pathfinding.test.ts`       | `moonbit/aco_core/pathfinding_test.mbt`  | `followPheromone`/`findNearestTarget`/`getTargetsInRadius` (※`find_nearest_food_index`の乖離は上記Global Constraintsの通り既知・裁定済み) |
+| `src/lib/aco/ant-behavior.test.ts`      | `moonbit/aco_core/ant_behavior_test.mbt` | アリ1匹分の行動決定 (※フェロモン加算の乖離は上記Global Constraintsの通り既知・裁定済み)                                                   |
+| `src/lib/aco/simulation-engine.test.ts` | `moonbit/aco_core/step_test.mbt`         | 1フレーム分のステップ実行(`executeSimulationStep` ⇔ `step`)                                                                               |
 
 (`mt19937_test.mbt`はTS側に対応するファイルがない — MT19937はMoonBit移植で新規採用した乱数生成器であり、TS版の乱数生成器の代替ではなく仕様上の意図的な変更のため、対応表には含めない。)
 
@@ -57,6 +59,7 @@
 - [ ] **Step 3: 監査メモを書く**
 
 `docs/superpowers/plans/2026-08-13-aco-core-legacy-ts-removal-parity-audit.md`に以下を書く:
+
 - 対応表(Step 1の結果、各行に✅/⚠️と一言コメント)
 - 既知の意図的な乖離2件(上記Global Constraintsからそのまま転記)
 - 食料枯渇の実測結果(Step 2)
@@ -76,11 +79,13 @@ git commit -m "docs: 旧TS実装削除前のパリティ監査メモを追加"
 ### Task 2: `Position`型を`adapter.ts`へ移設
 
 **Files:**
+
 - Modify: `src/lib/aco-wasm/adapter.ts:1`(先頭のimport文を型定義に置き換え)
 - Modify: `src/stores/simulation.store.ts:1-10`(import文を統合)
 - Modify: `src/components/ACOSimulation/SimulationCanvas.tsx:1-4`(import文を統合)
 
 **Interfaces:**
+
 - Consumes: なし
 - Produces: `export type Position = { x: number; y: number };`(`src/lib/aco-wasm/adapter.ts`からエクスポート)。Task 3で`src/lib/aco/types.ts`を削除する前提。
 
@@ -177,6 +182,7 @@ git commit -m "refactor: Position型をadapter.tsに移設しlib/aco/types.tsへ
 ### Task 3: `src/lib/aco/`ディレクトリと未使用依存の削除
 
 **Files:**
+
 - Delete: `src/lib/aco/geometry.ts`, `src/lib/aco/geometry.test.ts`
 - Delete: `src/lib/aco/movement.ts`, `src/lib/aco/movement.test.ts`
 - Delete: `src/lib/aco/collision.ts`, `src/lib/aco/collision.test.ts`
@@ -190,6 +196,7 @@ git commit -m "refactor: Position型をadapter.tsに移設しlib/aco/types.tsへ
 - Modify: `package.json`(`zod`依存を削除。Task 2完了後の時点で`src`配下に`zod`の利用者がいないことを前提とする — Step 1で必ず再確認すること)
 
 **Interfaces:**
+
 - Consumes: Task 2で`Position`型が`src/lib/aco-wasm/adapter.ts`へ移設済みであること
 - Produces: なし(このタスクで公開interfaceは増減しない)
 
@@ -229,6 +236,7 @@ mise run lint
 ```
 
 期待結果:
+
 - `mise run test`(vitest)・`mise run test:bun`(bun test)ともに、削除した7テストファイル分が消え、**両ランナーで一致するファイル数・テスト数**、全件パス、0失敗。
 - `mise run build`成功。
 - `mise run lint`は`useSimulation.ts`の既知の警告1件のみでexit 1(Global Constraintsの通り)。
@@ -245,9 +253,11 @@ git commit -m "refactor: WASM移行に伴い旧TS実装(src/lib/aco/)とzod依�
 ### Task 4: 設計specの状態更新
 
 **Files:**
+
 - Modify: `docs/superpowers/specs/2026-08-12-aco-core-wasm-migration-design.md`
 
 **Interfaces:**
+
 - Consumes: Task 1〜3の完了
 - Produces: なし(ドキュメントのみ)
 

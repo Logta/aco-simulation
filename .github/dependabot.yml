@@ -3,10 +3,31 @@
 # このファイルは定期的な依存更新のためのもの。
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directories:
-      - "/"
-      - "/packages/*"
+  # npm ではなく bun を指定する。npm のままだと package.json だけが更新されて
+  # bun.lock が残り、CI の `bun install --frozen-lockfile` が必ず失敗する。
+  # packages/* は workspaces なので、ルートの指定だけで対象になる。
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    # bunfig.toml の minimumReleaseAge(3日)に合わせる
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -17,7 +38,6 @@ updates:
       prefix: "chore"
       include: "scope"
     groups:
-      npm-minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+      actions:
+        patterns:
+          - "*"

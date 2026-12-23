@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  # base を絞らない(別の PR に積んだ PR でも動かすため)
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: Lint, type check and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise (node/bun versions from mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install: true
+          cache: true
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Check formatting
+        run: bun run format:check
+
+      - name: Type check
+        working-directory: packages/app
+        run: bunx tsc -b
+
+      - name: Test
+        working-directory: packages/app
+        run: bunx vitest run
+
+      - name: Build
+        working-directory: packages/app
+        run: bun run build
+
+  wasm-core:
+    name: MoonBit core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise (node/bun versions from mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install: true
+          cache: true
+
+      # 版と SHA256 はスクリプト側で固定している
+      - name: Install MoonBit (pinned version, checksum verified)
+        run: |
+          export MOON_HOME="$RUNNER_TEMP/moon"
+          packages/wasm-core/scripts/install-moon.sh
+          echo "MOON_HOME=$MOON_HOME" >> "$GITHUB_ENV"
+          echo "$MOON_HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Test
+        working-directory: packages/wasm-core
+        run: moon test --target wasm
+
+      - name: FFI smoke test
+        run: |
+          (cd packages/wasm-core && moon build --target wasm)
+          node packages/wasm-core/scripts/ffi-smoke-test.mjs
+
+      - name: Check that the committed wasm matches the source
+        run: |
+          mise run build:wasm
+          if ! git diff --exit-code --stat -- packages/wasm-core/dist; then
+            echo "::error::dist/aco_core.wasm がソースと一致しません。README の手順で作り直してコミットしてください。"
+            exit 1
+          fi
+
+  e2e:
+    name: Browser test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise (node/bun versions from mise.toml)
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install: true
+          cache: true
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run Playwright
+        run: bunx playwright test

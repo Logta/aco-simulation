@@ -146,3 +146,116 @@ test "decay reduces existing pheromones" {
   decay(pheromone_to_food, pheromone_to_nest, 0.7)
   assert_true(pheromone_to_food[42] < 50.0)
 }
+
+///|
+/// 食料を持たないアリを`count`匹、同じ位置・向きに置いて`steps`回進める。
+/// 食料は1か所だけ。戻り値は (x, y, 向き, 食料の所持, 食料の残量)。
+fn run_foragers(
+  seed : UInt,
+  count : Int,
+  start : Position,
+  direction : Double,
+  food : Position,
+  amount : Double,
+  steps : Int,
+  trail : Array[(Int, Int)],
+) -> (
+  FixedArray[Double],
+  FixedArray[Double],
+  FixedArray[Double],
+  FixedArray[Byte],
+  FixedArray[Double],
+) {
+  let rng = rng_new(seed)
+  let ant_x = FixedArray::make(count, start.x)
+  let ant_y = FixedArray::make(count, start.y)
+  let ant_direction = FixedArray::make(count, direction)
+  let ant_has_food = FixedArray::make(count, (0 : Byte))
+  let ant_target_food_index = FixedArray::make(count, -1)
+  let ant_food_amount = FixedArray::make(count, -1.0)
+  let food_x : FixedArray[Double] = [food.x]
+  let food_y : FixedArray[Double] = [food.y]
+  let food_amount : FixedArray[Double] = [amount]
+  let pheromone_to_food = FixedArray::make(4800, 0.0)
+  let pheromone_to_nest = FixedArray::make(4800, 0.0)
+  for cell in trail {
+    pheromone_to_food[grid_index(cell.0, cell.1, 80)] = 50.0
+  }
+  for _ in 0..<steps {
+    step(
+      rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
+      count, food_x, food_y, food_amount, 1, pheromone_to_food, pheromone_to_nest,
+      80, 60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
+    )
+  }
+  (ant_x, ant_y, ant_direction, ant_has_food, food_amount)
+}
+
+///|
+test "step keeps ant directions within (-pi, pi]" {
+  // JS側は初期の向きを[0, 2π)で与える。食料は探知範囲の外に置き、探索を続けさせる。
+  for seed in 1..<=8 {
+    let (_, _, directions, _, _) = run_foragers(
+      seed.reinterpret_as_uint(),
+      20,
+      { x: 400.0, y: 300.0 },
+      6.0,
+      { x: 0.0, y: 0.0 },
+      100.0,
+      300,
+      [],
+    )
+    for d in directions {
+      assert_true(d > -@math.PI && d <= @math.PI)
+    }
+  }
+}
+
+///|
+test "step moves an exploring ant the same way for direction d and d + 2*pi*k" {
+  // フェロモンの跡を斜め前に置き、追従の判定(向きの差)も通す。
+  let turns : FixedArray[Double] = [-5.0, -1.0, 1.0, 2.0, 5.0]
+  let start : Position = { x: 200.0, y: 200.0 }
+  let far_food : Position = { x: 700.0, y: 500.0 }
+  let trail = [(21, 21), (22, 22), (23, 23)]
+  for seed in 1..<=10 {
+    let s = seed.reinterpret_as_uint()
+    let (x, y, _, _, _) = run_foragers(
+      s, 1, start, 0.2, far_food, 100.0, 5, trail,
+    )
+    for k in turns {
+      let (tx, ty, _, _, _) = run_foragers(
+        s,
+        1,
+        start,
+        0.2 + 2.0 * @math.PI * k,
+        far_food,
+        100.0,
+        5,
+        trail,
+      )
+      assert_true((tx[0] - x[0]).abs() < 1.0e-6)
+      assert_true((ty[0] - y[0]).abs() < 1.0e-6)
+    }
+  }
+}
+
+///|
+test "step lets an ant reach nearby food no matter how many turns it has made" {
+  // 食料まで15px。向きに余分な回転が積もっていても、同じように採取できる。
+  for k in 0..<=5 {
+    for seed in 1..<=50 {
+      let (_, _, _, has_food, _) = run_foragers(
+        seed.reinterpret_as_uint(),
+        1,
+        { x: 200.0, y: 200.0 },
+        2.0 + 2.0 * @math.PI * k.to_double(),
+        { x: 215.0, y: 200.0 },
+        100.0,
+        15,
+        [],
+      )
+      assert_eq(has_food[0], 1)
+    }
+  }
+}

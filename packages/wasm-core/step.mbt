@@ -55,7 +55,9 @@ pub fn step(
   for i in 0..<ant_count {
     ant_x[i] = result_x[i]
     ant_y[i] = result_y[i]
-    ant_direction[i] = result_direction[i]
+    // 移動の計算は向きに差分を足していくだけなので、保存する直前のここで
+    // (-π, π] に揃える。揃えないと、餌を見つけられないアリほど値が大きくなる。
+    ant_direction[i] = normalize_angle(result_direction[i])
     ant_has_food[i] = result_has_food[i]
     ant_target_food_index[i] = result_target_food_index[i]
     ant_food_amount[i] = result_food_amount[i]

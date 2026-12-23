@@ -52,10 +52,11 @@ test "torus_distance shorter via wrap on both axes" {
 }
 
 ///|
-test "normalize_angle boundary values unchanged" {
+test "normalize_angle returns values within (-pi, pi]" {
   assert_eq(normalize_angle(0.0), 0.0)
   assert_eq(normalize_angle(@math.PI), @math.PI)
-  assert_eq(normalize_angle(-@math.PI), -@math.PI)
+  // -π と π は同じ向き。範囲の片側だけを含めるので π に揃える。
+  assert_eq(normalize_angle(-@math.PI), @math.PI)
 }
 
 ///|

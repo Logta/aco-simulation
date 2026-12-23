@@ -277,13 +277,9 @@ fn execute_exploration(
     30.0,
     0.1,
   )
-  let direction_diff = (pheromone_direction - direction).abs()
-  let normalized_diff = @cmp.minimum(
-    direction_diff,
-    2.0 * @math.PI - direction_diff,
-  )
+  let direction_diff = normalize_angle(pheromone_direction - direction).abs()
   let should_follow = rng_next_double(rng) < pheromone_tracking_strength &&
-    normalized_diff > 0.1
+    direction_diff > 0.1
   let move_result = if should_follow {
     move_ant(
       rng, position, pheromone_direction, world_width, world_height, ant_speed, 0.5,

@@ -45,7 +45,7 @@ const createEmptyState = (wasm: WasmExports): AdapterState => ({
   food: { x: 0, y: 0, amount: 0 },
   gridWidth: 0,
   gridHeight: 0,
-  pheromone: { toFood: 0, toNest: 0 },
+  pheromone: { toFood: 0 },
   worldWidth: 0,
   worldHeight: 0,
   nest: { x: 0, y: 0 },

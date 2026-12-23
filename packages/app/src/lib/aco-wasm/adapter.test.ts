@@ -55,7 +55,6 @@ describe("initializeSimulation", () => {
     expect(view.gridHeight).toBe(60);
     expect(view.pheromoneToFood.length).toBe(80 * 60);
     expect(view.pheromoneToFood.every((v) => v === 0)).toBe(true);
-    expect(view.pheromoneToNest.every((v) => v === 0)).toBe(true);
   });
 
   it("starts with zero food", () => {
@@ -114,19 +113,15 @@ describe("reinitializeAnts", () => {
     const before = getRenderView();
     // フェロモングリッドに直接値を書き込む(テスト専用の内部アクセス)。
     before.pheromoneToFood[10] = 42;
-    before.pheromoneToNest[20] = 42;
     const toFoodOffsetBefore = before.pheromoneToFood.byteOffset;
-    const toNestOffsetBefore = before.pheromoneToNest.byteOffset;
 
     reinitializeAnts(7);
 
     const after = getRenderView();
     // ポインタ(バッファ内オフセット)は変わらない = 再確保されていない。
     expect(after.pheromoneToFood.byteOffset).toBe(toFoodOffsetBefore);
-    expect(after.pheromoneToNest.byteOffset).toBe(toNestOffsetBefore);
     // 内容はゼロクリアされている。
     expect(after.pheromoneToFood.every((v) => v === 0)).toBe(true);
-    expect(after.pheromoneToNest.every((v) => v === 0)).toBe(true);
   });
 });
 

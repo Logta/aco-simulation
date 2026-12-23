@@ -11,10 +11,9 @@ test "step moves a single foraging ant and mutates its array in place" {
   let food_y : FixedArray[Double] = []
   let food_amount : FixedArray[Double] = []
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   step(
     rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-    1, food_x, food_y, food_amount, 0, pheromone_to_food, pheromone_to_nest, 80,
+    1, food_x, food_y, food_amount, 0, pheromone_to_food, 80,
     60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
   )
   // moved away from the starting position (either x or y changed)
@@ -42,10 +41,9 @@ test "step accumulates every ant's pheromone deposit onto the same cell" {
   let food_y : FixedArray[Double] = []
   let food_amount : FixedArray[Double] = []
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   step(
     rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-    2, food_x, food_y, food_amount, 0, pheromone_to_food, pheromone_to_nest, 80,
+    2, food_x, food_y, food_amount, 0, pheromone_to_food, 80,
     60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
   )
   let shared_cell = grid_index(10, 10, 80)
@@ -77,10 +75,9 @@ test "step lets two ants draw from the same nearest food source" {
   let food_y : FixedArray[Double] = [100.0, 100.0]
   let food_amount : FixedArray[Double] = [30.0, 30.0]
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   step(
     rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-    2, food_x, food_y, food_amount, 2, pheromone_to_food, pheromone_to_nest, 80,
+    2, food_x, food_y, food_amount, 2, pheromone_to_food, 80,
     60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
   )
   // 遠い方(配列順で先頭)の食料は手つかず
@@ -111,10 +108,9 @@ test "step runs foraging and returning ants together in one frame" {
   let food_y : FixedArray[Double] = [100.0, 100.0]
   let food_amount : FixedArray[Double] = [30.0, 30.0]
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   step(
     rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-    2, food_x, food_y, food_amount, 2, pheromone_to_food, pheromone_to_nest, 80,
+    2, food_x, food_y, food_amount, 2, pheromone_to_food, 80,
     60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
   )
   // 採餌アリは最近傍の食料1から採取した
@@ -142,8 +138,7 @@ test "decay reduces existing pheromones" {
   // exercising it through the entrypoint this task defines.
   let pheromone_to_food = FixedArray::make(4800, 0.0)
   pheromone_to_food[42] = 50.0
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
-  decay(pheromone_to_food, pheromone_to_nest, 0.7)
+  decay(pheromone_to_food, 0.7)
   assert_true(pheromone_to_food[42] < 50.0)
 }
 
@@ -177,14 +172,13 @@ fn run_foragers(
   let food_y : FixedArray[Double] = [food.y]
   let food_amount : FixedArray[Double] = [amount]
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   for cell in trail {
     pheromone_to_food[grid_index(cell.0, cell.1, 80)] = 50.0
   }
   for _ in 0..<steps {
     step(
       rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-      count, food_x, food_y, food_amount, 1, pheromone_to_food, pheromone_to_nest,
+      count, food_x, food_y, food_amount, 1, pheromone_to_food,
       80, 60, 400.0, 300.0, 800.0, 600.0, 2.0, 0.7,
     )
   }
@@ -321,7 +315,6 @@ test "step ignores depleted food and heads for the next nearest one" {
     [100.0, 100.0],
     food_amount,
     2,
-    FixedArray::make(4800, 0.0),
     FixedArray::make(4800, 0.0),
     80,
     60,

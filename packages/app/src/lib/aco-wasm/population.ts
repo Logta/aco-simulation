@@ -29,7 +29,6 @@ export const initializeSimulation = (config: SimulationInitConfig): void => {
   const foodYPtr = wasm.alloc_f64(0);
   const foodAmountPtr = wasm.alloc_f64(0);
   const pheromoneToFoodPtr = wasm.alloc_f64(gridCells);
-  const pheromoneToNestPtr = wasm.alloc_f64(gridCells);
   const rngPtr = wasm.rng_create(Math.floor(Math.random() * 0xffffffff));
 
   const x = new Float64Array(wasm.memory.buffer, antXPtr, config.antCount);
@@ -62,7 +61,7 @@ export const initializeSimulation = (config: SimulationInitConfig): void => {
   s.food = { x: foodXPtr, y: foodYPtr, amount: foodAmountPtr };
   s.gridWidth = gridWidth;
   s.gridHeight = gridHeight;
-  s.pheromone = { toFood: pheromoneToFoodPtr, toNest: pheromoneToNestPtr };
+  s.pheromone = { toFood: pheromoneToFoodPtr };
   s.worldWidth = config.worldWidth;
   s.worldHeight = config.worldHeight;
   s.nest = { ...config.nest };
@@ -104,7 +103,6 @@ export const reinitializeAnts = (antCount: number): void => {
 
   // 新規確保はせず、既存のフェロモングリッドをその場でゼロクリアする(ポインタは不変)。
   f64(s.pheromone.toFood, gridCells).fill(0);
-  f64(s.pheromone.toNest, gridCells).fill(0);
 
   s.antCount = antCount;
   s.ant = {

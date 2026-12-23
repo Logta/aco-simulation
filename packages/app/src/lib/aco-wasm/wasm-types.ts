@@ -16,7 +16,6 @@ export type WasmExports = {
     foodAmount: number,
     foodCount: number,
     pheromoneToFood: number,
-    pheromoneToNest: number,
     gridWidth: number,
     gridHeight: number,
     nestX: number,
@@ -26,7 +25,7 @@ export type WasmExports = {
     pheromoneDepositAmount: number,
     pheromoneTrackingStrength: number,
   ) => void;
-  decay: (pheromoneToFood: number, pheromoneToNest: number, decayRate: number) => void;
+  decay: (pheromoneToFood: number, decayRate: number) => void;
   rng_create: (seed: number) => number;
   alloc_f64: (len: number) => number;
   alloc_i32: (len: number) => number;
@@ -50,7 +49,6 @@ export type FoodPointers = {
 
 export type PheromonePointers = {
   toFood: number;
-  toNest: number;
 };
 
 export type AdapterState = {

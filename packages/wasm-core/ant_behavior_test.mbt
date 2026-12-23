@@ -11,7 +11,6 @@ test "foraging ant with no nearby food moves and deposits no pheromone" {
   let food_y : FixedArray[Double] = []
   let food_amount : FixedArray[Double] = []
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   let result = execute_ant_behavior(
     rng,
     ant_x,
@@ -27,7 +26,6 @@ test "foraging ant with no nearby food moves and deposits no pheromone" {
     food_amount,
     0,
     pheromone_to_food,
-    pheromone_to_nest,
     80,
     60,
     { x: 400.0, y: 300.0 },
@@ -53,7 +51,6 @@ test "foraging ant collects food when within collection range" {
   let food_y : FixedArray[Double] = [105.0]
   let food_amount : FixedArray[Double] = [10.0]
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   let result = execute_ant_behavior(
     rng,
     ant_x,
@@ -69,7 +66,6 @@ test "foraging ant collects food when within collection range" {
     food_amount,
     1,
     pheromone_to_food,
-    pheromone_to_nest,
     80,
     60,
     { x: 400.0, y: 300.0 },
@@ -97,7 +93,6 @@ test "returning ant drops food and stops when close to the nest" {
   let food_y : FixedArray[Double] = []
   let food_amount : FixedArray[Double] = []
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   let result = execute_ant_behavior(
     rng,
     ant_x,
@@ -113,7 +108,6 @@ test "returning ant drops food and stops when close to the nest" {
     food_amount,
     0,
     pheromone_to_food,
-    pheromone_to_nest,
     80,
     60,
     { x: 400.0, y: 300.0 },
@@ -140,7 +134,6 @@ test "returning ant away from the nest deposits toFood pheromone" {
   let food_y : FixedArray[Double] = []
   let food_amount : FixedArray[Double] = []
   let pheromone_to_food = FixedArray::make(4800, 0.0)
-  let pheromone_to_nest = FixedArray::make(4800, 0.0)
   let _ = execute_ant_behavior(
     rng,
     ant_x,
@@ -156,7 +149,6 @@ test "returning ant away from the nest deposits toFood pheromone" {
     food_amount,
     0,
     pheromone_to_food,
-    pheromone_to_nest,
     80,
     60,
     { x: 400.0, y: 300.0 },

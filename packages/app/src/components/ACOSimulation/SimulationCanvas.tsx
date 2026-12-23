@@ -121,7 +121,6 @@ export const SimulationCanvas = ({ width, height }: SimulationCanvasProps) => {
 
       ctx.clearRect(0, 0, width, height);
       drawPheromoneGrid(ctx, view.pheromoneToFood, view.gridWidth, view.cellSize, "#00ff00", 1);
-      drawPheromoneGrid(ctx, view.pheromoneToNest, view.gridWidth, view.cellSize, "#0096ff", 1);
 
       return true;
     },
@@ -238,14 +237,6 @@ export const SimulationCanvas = ({ width, height }: SimulationCanvasProps) => {
           view.gridWidth,
           view.cellSize,
           "#00ff00",
-          0.7,
-        );
-        drawPheromoneGrid(
-          mainCtx,
-          view.pheromoneToNest,
-          view.gridWidth,
-          view.cellSize,
-          "#0096ff",
           0.7,
         );
 

@@ -53,7 +53,6 @@ pub fn execute_ant_behavior(
   food_amount : FixedArray[Double],
   food_count : Int,
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   grid_width : Int,
   grid_height : Int,
   nest : Position,
@@ -85,8 +84,8 @@ pub fn execute_ant_behavior(
   } else {
     execute_foraging_behavior(
       rng, position, direction, ant_x, ant_y, ant_index, ant_count, food_x, food_y,
-      food_amount, food_count, pheromone_to_food, pheromone_to_nest, grid_width,
-      grid_height, world_width, world_height, pheromone_tracking_strength,
+      food_amount, food_count, pheromone_to_food, grid_width, grid_height, world_width,
+      world_height, pheromone_tracking_strength,
     )
   }
 }
@@ -184,7 +183,6 @@ fn execute_foraging_behavior(
   food_amount : FixedArray[Double],
   food_count : Int,
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   grid_width : Int,
   grid_height : Int,
   world_width : Double,

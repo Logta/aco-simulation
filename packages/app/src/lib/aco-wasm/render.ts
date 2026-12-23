@@ -12,7 +12,6 @@ export type RenderView = {
   foodAmount: Float64Array;
   foodCount: number;
   pheromoneToFood: Float64Array;
-  pheromoneToNest: Float64Array;
   gridWidth: number;
   gridHeight: number;
   cellSize: number;
@@ -33,7 +32,6 @@ export const getRenderView = (): RenderView => {
     foodAmount: f64(s.food.amount, s.foodCount),
     foodCount: s.foodCount,
     pheromoneToFood: f64(s.pheromone.toFood, s.gridWidth * s.gridHeight),
-    pheromoneToNest: f64(s.pheromone.toNest, s.gridWidth * s.gridHeight),
     gridWidth: s.gridWidth,
     gridHeight: s.gridHeight,
     cellSize: CELL_SIZE,

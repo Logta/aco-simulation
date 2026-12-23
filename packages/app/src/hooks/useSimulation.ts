@@ -1,14 +1,18 @@
 import { useEffect, useRef } from "react";
 import { useSimulationStore } from "../stores/simulation.store";
 import { stepSimulation, decaySimulation } from "../lib/aco-wasm/adapter";
+import { advanceClock } from "../lib/simulation-clock";
 
-const FRAME_DELAY_MS = 50;
-const PHEROMONE_DECAY_INTERVAL_MS = 500;
+// 減衰は実時間ではなくステップ数に合わせる。実時間のままだと、速度を変えたときに
+// 1ステップあたりの蒸発量まで変わり、アリの動きと釣り合わなくなる。
+// 10ステップは、1倍速では500msに当たる。
+const PHEROMONE_DECAY_INTERVAL_STEPS = 10;
 
 export const useSimulation = () => {
   const animationFrameRef = useRef<number>(0);
-  const lastTimeRef = useRef<number>(0);
-  const lastDecayTimeRef = useRef<number>(0);
+  const lastTimeRef = useRef<number | null>(null);
+  const remainderRef = useRef<number>(0);
+  const stepsSinceDecayRef = useRef<number>(0);
 
   const simulationState = useSimulationStore();
   // RAFループ(useEffect内)は毎フレーム実行されるが、simulationStateの変化のたびに
@@ -22,32 +26,31 @@ export const useSimulation = () => {
   });
 
   useEffect(() => {
-    const performSimulationStep = (currentTime: number) => {
+    const performSimulationStep = () => {
       const { pheromoneDepositAmount, pheromoneTrackingStrength, pheromoneDecayRate } =
         useSimulationStore.getState();
 
       stepSimulation({ pheromoneDepositAmount, pheromoneTrackingStrength });
 
-      if (currentTime - lastDecayTimeRef.current > PHEROMONE_DECAY_INTERVAL_MS) {
+      stepsSinceDecayRef.current += 1;
+      if (stepsSinceDecayRef.current >= PHEROMONE_DECAY_INTERVAL_STEPS) {
         decaySimulation(pheromoneDecayRate);
-        lastDecayTimeRef.current = currentTime;
+        stepsSinceDecayRef.current = 0;
       }
     };
 
     const animate = (currentTime: number) => {
       const state = simulationStateRef.current;
+      const elapsed = currentTime - (lastTimeRef.current ?? currentTime);
+      // 停止中も時刻は進めておき、再開時に止まっていた時間を数えないようにする
+      lastTimeRef.current = currentTime;
 
-      if (!state.isRunning) {
-        lastTimeRef.current = currentTime;
-        animationFrameRef.current = requestAnimationFrame(animate);
-        return;
-      }
-
-      const deltaTime = currentTime - lastTimeRef.current;
-
-      if (deltaTime > FRAME_DELAY_MS / state.speed) {
-        performSimulationStep(currentTime);
-        lastTimeRef.current = currentTime;
+      if (state.isRunning) {
+        const { steps, remainder } = advanceClock(remainderRef.current, elapsed, state.speed);
+        remainderRef.current = remainder;
+        for (let i = 0; i < steps; i++) {
+          performSimulationStep();
+        }
       }
 
       animationFrameRef.current = requestAnimationFrame(animate);

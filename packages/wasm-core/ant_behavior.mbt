@@ -192,7 +192,8 @@ fn execute_foraging_behavior(
   pheromone_tracking_strength : Double,
 ) -> AntBehaviorResult {
   let nearby_food_index = find_nearest_food_index(
-    position, food_x, food_y, food_count, world_width, world_height, food_detection_range,
+    position, food_x, food_y, food_amount, food_count, world_width, world_height,
+    food_detection_range,
   )
   if nearby_food_index == -1 {
     execute_exploration(
@@ -208,7 +209,8 @@ fn execute_foraging_behavior(
       position, food_position, world_width, world_height,
     )
     if distance_to_food < food_collection_range {
-      let new_amount = food_amount[nearby_food_index] - 1.0
+      // 残量は整数とは限らないため、1未満のときに負にならないよう0で止める。
+      let new_amount = @cmp.maximum(food_amount[nearby_food_index] - 1.0, 0.0)
       {
         position,
         direction,

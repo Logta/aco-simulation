@@ -259,3 +259,81 @@ test "step lets an ant reach nearby food no matter how many turns it has made" {
     }
   }
 }
+
+///|
+test "step gives the last piece of food to only one of five ants" {
+  let start : Position = { x: 200.0, y: 200.0 }
+  let (x, y, _, has_food, food_amount) = run_foragers(
+    1,
+    5,
+    start,
+    0.0,
+    { x: 205.0, y: 200.0 },
+    1.0,
+    1,
+    [],
+  )
+  let mut collected = 0
+  for i in 0..<5 {
+    if has_food[i] == 1 {
+      collected += 1
+    } else {
+      // 取れなかったアリは止まらず、そのステップで探索に回る。
+      assert_true(torus_distance({ x: x[i], y: y[i] }, start, 800.0, 600.0) > 1.0)
+    }
+  }
+  assert_eq(collected, 1)
+  assert_eq(food_amount[0], 0.0)
+}
+
+///|
+test "step never leaves a negative amount when less than one piece remains" {
+  let (_, _, _, has_food, food_amount) = run_foragers(
+    1,
+    5,
+    { x: 200.0, y: 200.0 },
+    0.0,
+    { x: 205.0, y: 200.0 },
+    0.3,
+    1,
+    [],
+  )
+  assert_eq(has_food.iter().filter(fn(b) { b == 1 }).count(), 1)
+  assert_eq(food_amount[0], 0.0)
+}
+
+///|
+test "step ignores depleted food and heads for the next nearest one" {
+  // 手前(105,100)は枯渇済み、奥(108,100)は残っている。奥から採取する。
+  let ant_has_food : FixedArray[Byte] = [0]
+  let ant_target_food_index : FixedArray[Int] = [-1]
+  let food_amount : FixedArray[Double] = [0.0, 30.0]
+  step(
+    rng_new(1),
+    [100.0],
+    [100.0],
+    [0.0],
+    ant_has_food,
+    ant_target_food_index,
+    [-1.0],
+    1,
+    [105.0, 108.0],
+    [100.0, 100.0],
+    food_amount,
+    2,
+    FixedArray::make(4800, 0.0),
+    FixedArray::make(4800, 0.0),
+    80,
+    60,
+    400.0,
+    300.0,
+    800.0,
+    600.0,
+    2.0,
+    0.7,
+  )
+  assert_eq(ant_has_food[0], 1)
+  assert_eq(ant_target_food_index[0], 1)
+  assert_eq(food_amount[0], 0.0)
+  assert_eq(food_amount[1], 29.0)
+}

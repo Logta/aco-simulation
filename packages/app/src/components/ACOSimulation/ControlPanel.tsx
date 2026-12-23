@@ -2,6 +2,12 @@ import { useSimulationStore } from "@/stores/simulation.store";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
+import {
+  MAX_EVAPORATION_PERCENT,
+  MIN_EVAPORATION_PERCENT,
+  toDecayRate,
+  toEvaporationPercent,
+} from "@/lib/evaporation-rate";
 import { PlayIcon, PauseIcon, RefreshCwIcon, PlusIcon } from "lucide-react";
 
 export const ControlPanel = () => {
@@ -21,6 +27,7 @@ export const ControlPanel = () => {
     addRandomFoods,
     reset,
   } = useSimulationStore();
+  const evaporationPercent = toEvaporationPercent(pheromoneDecayRate);
 
   return (
     <div className="space-y-6 p-6 bg-white rounded-lg shadow-md">
@@ -96,15 +103,15 @@ export const ControlPanel = () => {
         <div>
           <Label htmlFor="decayRate" className="flex justify-between mb-2">
             <span>フェロモン蒸発率</span>
-            <span className="text-gray-600">{(pheromoneDecayRate * 100).toFixed(1)}%</span>
+            <span className="text-gray-600">{evaporationPercent}%</span>
           </Label>
           <Slider
             id="decayRate"
-            value={[pheromoneDecayRate]}
-            onValueChange={(value) => setPheromoneDecayRate(value[0])}
-            min={0.9}
-            max={0.999}
-            step={0.001}
+            value={[evaporationPercent]}
+            onValueChange={(value) => setPheromoneDecayRate(toDecayRate(value[0]))}
+            min={MIN_EVAPORATION_PERCENT}
+            max={MAX_EVAPORATION_PERCENT}
+            step={1}
           />
         </div>
 

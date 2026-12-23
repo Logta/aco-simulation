@@ -53,7 +53,6 @@ pub fn execute_ant_behavior(
   food_amount : FixedArray[Double],
   food_count : Int,
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   grid_width : Int,
   grid_height : Int,
   nest : Position,
@@ -85,8 +84,8 @@ pub fn execute_ant_behavior(
   } else {
     execute_foraging_behavior(
       rng, position, direction, ant_x, ant_y, ant_index, ant_count, food_x, food_y,
-      food_amount, food_count, pheromone_to_food, pheromone_to_nest, grid_width,
-      grid_height, world_width, world_height, pheromone_tracking_strength,
+      food_amount, food_count, pheromone_to_food, grid_width, grid_height, world_width,
+      world_height, pheromone_tracking_strength,
     )
   }
 }
@@ -184,7 +183,6 @@ fn execute_foraging_behavior(
   food_amount : FixedArray[Double],
   food_count : Int,
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   grid_width : Int,
   grid_height : Int,
   world_width : Double,
@@ -192,7 +190,8 @@ fn execute_foraging_behavior(
   pheromone_tracking_strength : Double,
 ) -> AntBehaviorResult {
   let nearby_food_index = find_nearest_food_index(
-    position, food_x, food_y, food_count, world_width, world_height, food_detection_range,
+    position, food_x, food_y, food_amount, food_count, world_width, world_height,
+    food_detection_range,
   )
   if nearby_food_index == -1 {
     execute_exploration(
@@ -208,7 +207,8 @@ fn execute_foraging_behavior(
       position, food_position, world_width, world_height,
     )
     if distance_to_food < food_collection_range {
-      let new_amount = food_amount[nearby_food_index] - 1.0
+      // 残量は整数とは限らないため、1未満のときに負にならないよう0で止める。
+      let new_amount = @cmp.maximum(food_amount[nearby_food_index] - 1.0, 0.0)
       {
         position,
         direction,
@@ -277,13 +277,9 @@ fn execute_exploration(
     30.0,
     0.1,
   )
-  let direction_diff = (pheromone_direction - direction).abs()
-  let normalized_diff = @cmp.minimum(
-    direction_diff,
-    2.0 * @math.PI - direction_diff,
-  )
+  let direction_diff = normalize_angle(pheromone_direction - direction).abs()
   let should_follow = rng_next_double(rng) < pheromone_tracking_strength &&
-    normalized_diff > 0.1
+    direction_diff > 0.1
   let move_result = if should_follow {
     move_ant(
       rng, position, pheromone_direction, world_width, world_height, ant_speed, 0.5,

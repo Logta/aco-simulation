@@ -136,9 +136,7 @@ const h = {
   foodY: reserve("f64", FOOD_COUNT),
   foodAmount: reserve("f64", FOOD_COUNT),
   pheromoneToFood: reserve("f64", GRID_CELLS),
-  pheromoneToNest: reserve("f64", GRID_CELLS),
-  probeA: reserve("f64", GRID_CELLS),
-  probeB: reserve("f64", GRID_CELLS),
+  probe: reserve("f64", GRID_CELLS),
 };
 
 // シナリオ2(トーラス境界検出)の2回分。フェロモン有り / 無しで2セット。
@@ -153,7 +151,6 @@ const wrapSets = [0, 1].map(() => ({
   foodY: reserve("f64", 1),
   foodAmount: reserve("f64", 1),
   toFood: reserve("f64", GRID_CELLS),
-  toNest: reserve("f64", GRID_CELLS),
 }));
 
 check(
@@ -173,18 +170,18 @@ const bufferAtStart = wasm.memory.buffer;
 // Check 1: ビュー経由の書き込みが WASM 側に見えている(オフセット整合)
 // ===========================================================================
 //
-// 22引数の step() をデバッグする前に、「JS のビューのオフセットが MoonBit の
+// 21引数の step() をデバッグする前に、「JS のビューのオフセットが MoonBit の
 // 要素レイアウトと一致しているか」を単独で確定させる。ここがズレていると
 // 以降の失敗が何に起因するのか判別できなくなる。
 
-v.probeA[42] = 50.0;
+v.probe[42] = 50.0;
 // decay_rate 0.999 なら 50.0 は 0 にならず、わずかに減るだけ
 // (0 になると「そもそも書けていない」場合と区別できない)。
-wasm.decay(ptrOf(v.probeA), ptrOf(v.probeB), 0.999);
+wasm.decay(ptrOf(v.probe), 0.999);
 check(
   "JS が書いた値を WASM 側が読めている(オフセット整合)",
-  v.probeA[42] > 49.0 && v.probeA[42] < 50.0,
-  `probe[42]: 50.0 -> ${v.probeA[42]}`,
+  v.probe[42] > 49.0 && v.probe[42] < 50.0,
+  `probe[42]: 50.0 -> ${v.probe[42]}`,
 );
 
 // ===========================================================================
@@ -224,7 +221,7 @@ check("rng_create がハンドルを返す", rng > 0, `rng=${rng}`);
 
 let stepThrew = null;
 try {
-  // 引数順は step.mbt の定義そのまま(22引数)。
+  // 引数順は step.mbt の定義そのまま(21引数)。
   wasm.step(
     rng, // 1  rng
     ptrOf(v.antX), // 2  ant_x
@@ -239,15 +236,14 @@ try {
     ptrOf(v.foodAmount), // 11 food_amount
     FOOD_COUNT, // 12 food_count
     ptrOf(v.pheromoneToFood), // 13 pheromone_to_food
-    ptrOf(v.pheromoneToNest), // 14 pheromone_to_nest
-    GRID_WIDTH, // 15 grid_width
-    GRID_HEIGHT, // 16 grid_height
-    NEST_X, // 17 nest_x
-    NEST_Y, // 18 nest_y
-    WORLD_WIDTH, // 19 world_width
-    WORLD_HEIGHT, // 20 world_height
-    DEPOSIT_AMOUNT, // 21 pheromone_deposit_amount
-    0.7, // 22 pheromone_tracking_strength
+    GRID_WIDTH, // 14 grid_width
+    GRID_HEIGHT, // 15 grid_height
+    NEST_X, // 16 nest_x
+    NEST_Y, // 17 nest_y
+    WORLD_WIDTH, // 18 world_width
+    WORLD_HEIGHT, // 19 world_height
+    DEPOSIT_AMOUNT, // 20 pheromone_deposit_amount
+    0.7, // 21 pheromone_tracking_strength
   );
 } catch (e) {
   stepThrew = e;
@@ -255,7 +251,7 @@ try {
 check(
   "step() が trap せず完走する",
   stepThrew === null,
-  stepThrew ? String(stepThrew) : `22引数 / アリ ${ANT_COUNT} 匹 / 食料 ${FOOD_COUNT} 個`,
+  stepThrew ? String(stepThrew) : `21引数 / アリ ${ANT_COUNT} 匹 / 食料 ${FOOD_COUNT} 個`,
 );
 if (stepThrew) process.exit(1);
 
@@ -299,7 +295,7 @@ check(
 // ===========================================================================
 
 const beforeDecay = v.pheromoneToFood[SHARED_CELL];
-wasm.decay(ptrOf(v.pheromoneToFood), ptrOf(v.pheromoneToNest), 0.999);
+wasm.decay(ptrOf(v.pheromoneToFood), 0.999);
 const afterDecay = v.pheromoneToFood[SHARED_CELL];
 check(
   "decay() が非ゼロセルを減少させる",
@@ -354,7 +350,6 @@ const runExploration = (s, withPheromone) => {
     ptrOf(s.foodAmount),
     1,
     ptrOf(s.toFood),
-    ptrOf(s.toNest),
     GRID_WIDTH,
     GRID_HEIGHT,
     NEST_X,

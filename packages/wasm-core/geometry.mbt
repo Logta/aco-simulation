@@ -39,7 +39,7 @@ pub fn normalize_angle(angle : Double) -> Double {
   while normalized > @math.PI {
     normalized -= 2.0 * @math.PI
   }
-  while normalized < -@math.PI {
+  while normalized <= -@math.PI {
     normalized += 2.0 * @math.PI
   }
   normalized

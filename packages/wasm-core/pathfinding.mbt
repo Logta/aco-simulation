@@ -47,6 +47,9 @@ pub fn follow_pheromone(
 ///|
 /// 最も近い食べ物のインデックスを返す(トーラス距離基準)。見つからない場合は-1。
 ///
+/// 残量が0以下の食べ物は対象にしない。枯渇した食べ物を配列から消すのはstep後の
+/// JS側なので、同じステップの中では残量0のまま配列に残っている。
+///
 /// 意図的なTS参照実装からの乖離(裁定済み): TS版は`array.find()`で配列順の
 /// 最初の1件を選ぶが、これは意図的な設計ではなく偶発的な実装詳細と判断した。
 /// MoonBit版は最近傍を選ぶ。TSパリティ確認時にリグレッションと誤認しないこと。
@@ -54,6 +57,7 @@ pub fn find_nearest_food_index(
   ant_position : Position,
   food_x : FixedArray[Double],
   food_y : FixedArray[Double],
+  food_amount : FixedArray[Double],
   food_count : Int,
   world_width : Double,
   world_height : Double,
@@ -66,7 +70,7 @@ pub fn find_nearest_food_index(
     let distance = torus_distance(
       ant_position, food_position, world_width, world_height,
     )
-    if distance < min_distance {
+    if food_amount[i] > 0.0 && distance < min_distance {
       nearest_index = i
       min_distance = distance
     }

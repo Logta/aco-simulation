@@ -16,7 +16,6 @@ pub fn step(
   food_amount : FixedArray[Double],
   food_count : Int,
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   grid_width : Int,
   grid_height : Int,
   nest_x : Double,
@@ -38,9 +37,8 @@ pub fn step(
   for i in 0..<ant_count {
     let result = execute_ant_behavior(
       rng, ant_x, ant_y, ant_direction, ant_has_food, ant_target_food_index, ant_food_amount,
-      i, ant_count, food_x, food_y, food_amount, food_count, pheromone_to_food, pheromone_to_nest,
-      grid_width, grid_height, nest, world_width, world_height, pheromone_deposit_amount,
-      pheromone_tracking_strength,
+      i, ant_count, food_x, food_y, food_amount, food_count, pheromone_to_food, grid_width,
+      grid_height, nest, world_width, world_height, pheromone_deposit_amount, pheromone_tracking_strength,
     )
     result_x[i] = result.position.x
     result_y[i] = result.position.y
@@ -55,7 +53,9 @@ pub fn step(
   for i in 0..<ant_count {
     ant_x[i] = result_x[i]
     ant_y[i] = result_y[i]
-    ant_direction[i] = result_direction[i]
+    // 移動の計算は向きに差分を足していくだけなので、保存する直前のここで
+    // (-π, π] に揃える。揃えないと、餌を見つけられないアリほど値が大きくなる。
+    ant_direction[i] = normalize_angle(result_direction[i])
     ant_has_food[i] = result_has_food[i]
     ant_target_food_index[i] = result_target_food_index[i]
     ant_food_amount[i] = result_food_amount[i]
@@ -67,11 +67,9 @@ pub fn step(
 #export_name("decay")
 pub fn decay(
   pheromone_to_food : FixedArray[Double],
-  pheromone_to_nest : FixedArray[Double],
   decay_rate : Double,
 ) -> Unit {
   decay_pheromones(pheromone_to_food, decay_rate)
-  decay_pheromones(pheromone_to_nest, decay_rate)
 }
 
 ///|

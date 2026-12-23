@@ -98,12 +98,7 @@ pub fn move_with_bias(
   }
   let target_direction = @math.atan2(wrapped_dy, wrapped_dx)
   let random_turn = (rng_next_double(rng) - 0.5) * random_turn_range
-  let mut direction_to_target = target_direction - direction
-  if direction_to_target > @math.PI {
-    direction_to_target -= 2.0 * @math.PI
-  } else if direction_to_target < -@math.PI {
-    direction_to_target += 2.0 * @math.PI
-  }
+  let direction_to_target = normalize_angle(target_direction - direction)
   let new_direction = direction +
     direction_to_target * bias_strength +
     random_turn * (1.0 - bias_strength)

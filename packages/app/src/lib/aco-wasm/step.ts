@@ -45,7 +45,6 @@ export const stepSimulation = (config: StepConfig): void => {
     s.food.amount,
     s.foodCount,
     s.pheromone.toFood,
-    s.pheromone.toNest,
     s.gridWidth,
     s.gridHeight,
     s.nest.x,
@@ -61,5 +60,5 @@ export const stepSimulation = (config: StepConfig): void => {
 /** フェロモンを減衰させる(呼び出し側が一定間隔で呼ぶ)。 */
 export const decaySimulation = (decayRate: number): void => {
   const s = getState();
-  s.wasm.decay(s.pheromone.toFood, s.pheromone.toNest, decayRate);
+  s.wasm.decay(s.pheromone.toFood, decayRate);
 };
